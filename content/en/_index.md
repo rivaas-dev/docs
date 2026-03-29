@@ -1,6 +1,7 @@
 ---
 title: Documentation
 linkTitle: Docs
+type: docs
 no_list: true
 keywords:
   - go web framework
