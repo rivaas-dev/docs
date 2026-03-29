@@ -21,6 +21,9 @@ app.WithDebugEndpoints(
         app.WithMCPDebugRuntime(),
         app.WithMCPDebugConfig(),
         app.WithMCPDebugBuild(),
+        app.WithMCPDebugRoutes(),
+        app.WithMCPDebugHealth(),
+        app.WithMCPDebugOpenAPI(),
     ),
 )
 ```
@@ -35,7 +38,7 @@ func WithMCPDebug(opts ...MCPDebugOption) DebugOption
 
 Enables the debug MCP server and applies the given options. The server is mounted at `{debug.prefix}/mcp` (default: `/_internal/debug/mcp`).
 
-When called without sub-options, all features are enabled (runtime, config, build). This means `WithMCPDebug()` is equivalent to `WithMCPDebug(WithMCPDebugRuntime(), WithMCPDebugConfig(), WithMCPDebugBuild())`.
+When called without sub-options, all features are enabled. This means `WithMCPDebug()` is equivalent to passing every `WithMCPDebug*()` option.
 
 The mount point follows the debug prefix — when you use `WithDebugPrefix("/custom")`, the debug MCP server moves to `/custom/mcp`.
 
@@ -63,7 +66,7 @@ app.WithDebugEndpoints(
 func WithMCPDebugRuntime() MCPDebugOption
 ```
 
-Enables runtime introspection tools and the runtime overview resource.
+Enables runtime introspection tools (`runtime_stats`, `goroutine_profile`, `gc_analysis`, `memory_profile`) and the `rivaas://runtime/overview` resource.
 
 ### WithMCPDebugConfig
 
@@ -81,13 +84,39 @@ func WithMCPDebugBuild() MCPDebugOption
 
 Enables the build information resource using `runtime/debug.ReadBuildInfo()`.
 
+### WithMCPDebugRoutes
+
+```go
+func WithMCPDebugRoutes() MCPDebugOption
+```
+
+Enables the `rivaas://routes` resource, which lists all registered HTTP routes with methods, paths, handlers, middleware, and constraints.
+
+### WithMCPDebugHealth
+
+```go
+func WithMCPDebugHealth() MCPDebugOption
+```
+
+Enables the `health_status` tool, which runs all registered liveness and readiness checks and returns per-check pass/fail status. If health endpoints are not configured on the app, the tool returns an informative signal.
+
+### WithMCPDebugOpenAPI
+
+```go
+func WithMCPDebugOpenAPI() MCPDebugOption
+```
+
+Enables the `rivaas://openapi` resource, which returns the generated OpenAPI specification (JSON). If OpenAPI is not enabled on the app (`app.WithOpenAPI()`), the resource returns an informative error.
+
 ## Built-in Tools
 
-| Tool | Enabled by | Description |
-|------|-----------|-------------|
-| `runtime_stats` | `WithMCPDebugRuntime()` | Goroutine count, memory, GC, uptime, AI signals |
-| `goroutine_profile` | `WithMCPDebugRuntime()` | Full goroutine stack dump with state summary |
-| `gc_analysis` | `WithMCPDebugRuntime()` | Detailed GC statistics with pause time analysis |
+| Tool | Enabled by | Input | Description |
+|------|-----------|-------|-------------|
+| `runtime_stats` | `WithMCPDebugRuntime()` | none | Goroutine count, memory, GC, uptime, AI signals |
+| `goroutine_profile` | `WithMCPDebugRuntime()` | `state` (running/waiting/idle/all) | Goroutine stack dump with state summary and optional state filter |
+| `gc_analysis` | `WithMCPDebugRuntime()` | none | GC statistics with pause time analysis |
+| `memory_profile` | `WithMCPDebugRuntime()` | `top_n` (default 20) | Top N heap allocation sites by in-use bytes |
+| `health_status` | `WithMCPDebugHealth()` | none | Runs liveness and readiness checks, returns per-check status |
 
 ## Built-in Resources
 
@@ -96,6 +125,8 @@ Enables the build information resource using `runtime/debug.ReadBuildInfo()`.
 | `rivaas://runtime/overview` | `WithMCPDebugRuntime()` | Live runtime stats snapshot |
 | `rivaas://config` | `WithMCPDebugConfig()` | Sanitized app configuration |
 | `rivaas://build` | `WithMCPDebugBuild()` | Go build info and dependencies |
+| `rivaas://routes` | `WithMCPDebugRoutes()` | Registered HTTP route table |
+| `rivaas://openapi` | `WithMCPDebugOpenAPI()` | Generated OpenAPI specification (JSON) |
 
 ## Endpoints Registered
 
@@ -120,10 +151,11 @@ app.WithDebugEndpoints(
     app.WithMCPDebug(),
 )
 
-// Production: enable only runtime, behind authentication
+// Production: enable only runtime and health, behind authentication
 app.WithDebugEndpoints(
     app.WithMCPDebugIf(cfg.EnableDebugMCP,
         app.WithMCPDebugRuntime(),
+        app.WithMCPDebugHealth(),
     ),
 )
 ```

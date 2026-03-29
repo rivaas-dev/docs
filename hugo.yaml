@@ -1,4 +1,4 @@
-baseURL: https://rivaas.dev/
+baseURL: https://rivaas.dev/docs/
 title: Rivaas Documentation
 
 # cSpell:ignore goldmark github hugo readingtime docsy subdir lastmod pygments linenos catmullrom norsk gu
@@ -31,10 +31,6 @@ pygmentsUseClassic: false
 # pygmentsOptions: "linenos=table"
 # See https://help.farbox.com/pygments.html
 pygmentsStyle: tango
-
-# Configure how URLs look like per section.
-permalinks:
-  blog: /:section/:year/:month/:day/:slug/
 
 # Image processing configuration.
 imaging:
@@ -77,6 +73,9 @@ menu:
     - name: Home
       url: https://rivaas.dev/
       weight: 10
+    - name: Blog
+      url: https://rivaas.dev/blog/
+      weight: 25
     - name: API Reference
       url: https://pkg.go.dev/rivaas.dev/app
       weight: 30
