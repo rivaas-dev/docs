@@ -27,7 +27,7 @@ a, err := app.New(
     app.WithServiceName("my-api"),
     app.WithServiceVersion("v1.0.0"),
     app.WithOpenAPI(
-        openapi.WithSwaggerUI(true, "/docs"),
+        openapi.WithSwaggerUI("/docs"),
     ),
 )
 ```
@@ -133,7 +133,7 @@ Enable Swagger UI at a specific path:
 ```go
 a, err := app.New(
     app.WithOpenAPI(
-        openapi.WithSwaggerUI(true, "/docs"),
+        openapi.WithSwaggerUI("/docs"),
     ),
 )
 
@@ -147,7 +147,7 @@ Customize Swagger UI appearance:
 ```go
 a, err := app.New(
     app.WithOpenAPI(
-        openapi.WithSwaggerUI(true, "/docs"),
+        openapi.WithSwaggerUI("/docs"),
         openapi.WithUIDocExpansion(openapi.DocExpansionList),
         openapi.WithUISyntaxTheme(openapi.SyntaxThemeMonokai),
         openapi.WithUIDeepLinking(true),
@@ -170,7 +170,7 @@ Configure custom spec path:
 a, err := app.New(
     app.WithOpenAPI(
         openapi.WithSpecPath("/api/spec.json"),
-        openapi.WithSwaggerUI(true, "/api/docs"),
+        openapi.WithSwaggerUI("/api/docs"),
     ),
 )
 ```
@@ -208,7 +208,7 @@ func main() {
             openapi.WithDescription("API for managing users"),
             openapi.WithServer("http://localhost:8080", "Development"),
             openapi.WithBearerAuth("bearerAuth", "JWT authentication"),
-            openapi.WithSwaggerUI(true, "/docs"),
+            openapi.WithSwaggerUI("/docs"),
             openapi.WithTags(
                 openapi.Tag("users", "User management"),
             ),

@@ -40,7 +40,7 @@ a, err := app.New(
 
 ### Enable All Features
 
-When called without sub-options, `WithMCPDebug()` enables all features (runtime, config, build):
+When called without sub-options, `WithMCPDebug()` enables all features (runtime, config, build, routes, health, openapi):
 
 ```go
 a, err := app.New(
@@ -57,6 +57,9 @@ app.WithMCPDebug(
     app.WithMCPDebugRuntime(),
     app.WithMCPDebugConfig(),
     app.WithMCPDebugBuild(),
+    app.WithMCPDebugRoutes(),
+    app.WithMCPDebugHealth(),
+    app.WithMCPDebugOpenAPI(),
 )
 ```
 
@@ -66,19 +69,23 @@ When enabled, the debug MCP server registers these tools and resources:
 
 ### Tools
 
-| Tool | Enabled by | Description |
-|------|-----------|-------------|
-| `runtime_stats` | `WithMCPDebugRuntime()` | Goroutine count, memory usage, GC stats, uptime. Includes AI-useful anomaly signals. |
-| `goroutine_profile` | `WithMCPDebugRuntime()` | Full goroutine stack dump with state summary. Useful for leak detection. |
-| `gc_analysis` | `WithMCPDebugRuntime()` | Detailed GC statistics including pause times and CPU fraction. |
+| Tool                | Enabled by              | Description                                                                      |
+| ------------------- | ----------------------- | -------------------------------------------------------------------------------- |
+| `runtime_stats`     | `WithMCPDebugRuntime()` | Goroutine count, memory usage, GC stats, uptime. Includes AI-useful signals.    |
+| `goroutine_profile` | `WithMCPDebugRuntime()` | Full goroutine stack dump with state summary. Useful for leak detection.         |
+| `gc_analysis`       | `WithMCPDebugRuntime()` | Detailed GC statistics including pause times and CPU fraction.                   |
+| `memory_profile`    | `WithMCPDebugRuntime()` | Top N heap allocation sites by in-use bytes. Useful for memory-heavy call sites. |
+| `health_status`     | `WithMCPDebugHealth()`  | Runs liveness/readiness checks and returns per-check status.                     |
 
 ### Resources
 
-| Resource URI | Enabled by | Description |
-|-------------|-----------|-------------|
-| `rivaas://runtime/overview` | `WithMCPDebugRuntime()` | Live snapshot of runtime statistics |
-| `rivaas://config` | `WithMCPDebugConfig()` | Sanitized application configuration (no secrets) |
-| `rivaas://build` | `WithMCPDebugBuild()` | Go build info: module path, Go version, dependencies |
+| Resource URI               | Enabled by              | Description                                  |
+| -------------------------- | ----------------------- | -------------------------------------------- |
+| `rivaas://runtime/overview` | `WithMCPDebugRuntime()` | Live snapshot of runtime statistics          |
+| `rivaas://config`          | `WithMCPDebugConfig()`  | Sanitized application configuration          |
+| `rivaas://build`           | `WithMCPDebugBuild()`   | Go build info: module path, Go version, deps |
+| `rivaas://routes`          | `WithMCPDebugRoutes()`  | Registered HTTP route table                  |
+| `rivaas://openapi`         | `WithMCPDebugOpenAPI()` | Generated OpenAPI specification (JSON)       |
 
 ## AI-Friendly Signals
 
@@ -92,7 +99,7 @@ Each tool and resource includes a `signals` field with human-readable observatio
 
 Point your AI tool at the MCP debug endpoint:
 
-```
+```text
 http://localhost:8080/_internal/debug/mcp
 ```
 

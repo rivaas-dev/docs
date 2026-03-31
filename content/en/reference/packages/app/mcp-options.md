@@ -133,7 +133,7 @@ Tool inputs are defined as Go structs. Field names use `json` tags. Schema const
 | `maximum=N` | number, integer | `jsonschema:"...,maximum=1000"` |
 | `default=VAL` | all | `jsonschema:"...,default=1"` |
 
-Required fields use a `jsonschema:"required"` tag directive or are expressed as non-pointer types.
+Mark required fields with `jsonschema:"required"` when you need explicit required semantics.
 
 ### Example Input Struct
 

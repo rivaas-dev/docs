@@ -24,24 +24,25 @@ Developers register tools and resources using Rivaas-native types. There is no n
 
 ## Defining a Tool
 
-A tool is a function that an AI agent can call. Register tools with `WithMCPTool`:
+A tool is a function that an AI agent can call. Register tools with `WithMCPTool`.
+
+Input is strongly typed: define a Go struct and use `json` + `jsonschema` tags.
 
 ```go
+type GetOrderInput struct {
+    OrderID string `json:"order_id" jsonschema:"Order ID,minLength=1"`
+}
+
 app.WithMCP(
     app.WithMCPTool("get_order", "Get an order by ID",
-        func(ctx context.Context, args app.MCPToolArgs) (any, error) {
-            id, err := args.RequireString("order_id")
-            if err != nil {
-                return nil, err
-            }
-            return orderService.GetByID(ctx, id)
+        func(ctx context.Context, input GetOrderInput) (any, error) {
+            return orderService.GetByID(ctx, input.OrderID)
         },
-        app.WithMCPStringInput("order_id", "The order ID", app.MCPRequired()),
     ),
 )
 ```
 
-The handler receives `MCPToolArgs` for type-safe argument access. Return any JSON-serializable value, or an error.
+The handler returns any JSON-serializable value, or an error.
 
 ## Defining a Resource
 
@@ -58,117 +59,29 @@ app.WithMCP(
 )
 ```
 
-## Input Parameters
+## Input Schema via Struct Tags
 
-Tools accept typed input parameters. There are six input types, aligned with the MCP specification:
+Tool input schema is derived from struct tags.
 
-### String
+### Common `jsonschema` directives
 
-```go
-app.WithMCPStringInput("name", "User name",
-    app.MCPRequired(),
-    app.MCPMinLength(1),
-    app.MCPMaxLength(100),
-)
-
-app.WithMCPStringInput("category", "Category filter",
-    app.MCPEnum("electronics", "clothing", "books"),
-)
-
-app.WithMCPStringInput("email", "Email address",
-    app.MCPPattern(`^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$`),
-)
-```
-
-### Number
+| Directive                 | Example                                      |
+| ------------------------- | -------------------------------------------- |
+| description (first value) | `jsonschema:"Search query"`                  |
+| `minLength` / `maxLength` | `jsonschema:"...,minLength=1,maxLength=100"` |
+| `pattern`                 | `jsonschema:"...,pattern=^P[0-9]+$"`         |
+| `enum`                    | `jsonschema:"...,enum=a,enum=b"`             |
+| `minimum` / `maximum`     | `jsonschema:"...,minimum=0,maximum=100"`     |
+| `default`                 | `jsonschema:"...,default=1"`                 |
 
 ```go
-app.WithMCPNumberInput("price", "Price in USD",
-    app.MCPMinimum(0),
-    app.MCPMaximum(10000),
-    app.MCPDefault(0.0),
-)
-```
-
-### Integer
-
-```go
-app.WithMCPIntegerInput("page", "Page number",
-    app.MCPMinimum(1),
-    app.MCPDefault(1.0),
-)
-```
-
-### Boolean
-
-```go
-app.WithMCPBooleanInput("in_stock_only", "Only show in-stock items",
-    app.MCPDefault(false),
-)
-```
-
-### Array
-
-```go
-app.WithMCPArrayInput("tags", "Filter by tags",
-    app.MCPItems(map[string]any{"type": "string"}),
-)
-```
-
-### Object
-
-```go
-app.WithMCPObjectInput("filters", "Advanced query filters",
-    app.MCPProperties(map[string]any{
-        "status": map[string]any{"type": "string"},
-        "min_date": map[string]any{"type": "string"},
-    }),
-)
-```
-
-### Modifier Applicability
-
-| Modifier | string | number | integer | boolean | array | object |
-|----------|--------|--------|---------|---------|-------|--------|
-| `MCPRequired` | yes | yes | yes | yes | yes | yes |
-| `MCPDefault` | yes | yes | yes | yes | — | — |
-| `MCPEnum` | yes | — | — | — | — | — |
-| `MCPMinLength` | yes | — | — | — | — | — |
-| `MCPMaxLength` | yes | — | — | — | — | — |
-| `MCPPattern` | yes | — | — | — | — | — |
-| `MCPMinimum` | — | yes | yes | — | — | — |
-| `MCPMaximum` | — | yes | yes | — | — | — |
-| `MCPExclusiveMaximum` | — | yes | — | — | — | — |
-| `MCPItems` | — | — | — | — | yes | — |
-| `MCPProperties` | — | — | — | — | — | yes |
-
-Mismatched modifiers (e.g. `MCPMinLength` on a number) are silently ignored (consistent with the MCP specification). However, nil options and nil handlers always produce a configuration error at init.
-
-## Accessing Arguments
-
-`MCPToolArgs` provides type-safe access with two variants:
-
-**Zero-value accessors** return the zero value if the argument is missing:
-
-```go
-name := args.String("name")        // "" if missing
-price := args.Float("price")       // 0.0 if missing
-page := args.Int("page")           // 0 if missing
-active := args.Bool("active")      // false if missing
-tags := args.Slice("tags")         // nil if missing
-meta := args.Map("meta")           // nil if missing
-name := args.StringDefault("name", "anonymous")
-```
-
-In tests, use `NewMCPToolArgs(map[string]any{...})` to construct args without going through mcp-go.
-
-**Required accessors** return an error if the argument is missing or has the wrong type:
-
-```go
-name, err := args.RequireString("name")
-price, err := args.RequireFloat("price")
-page, err := args.RequireInt("page")
-active, err := args.RequireBool("active")
+type SearchInput struct {
+    Query       string  `json:"query"      jsonschema:"Search text,minLength=1"`
+    Category    string  `json:"category"   jsonschema:"Category,enum=all,enum=books,enum=electronics"`
+    MinPrice    float64 `json:"min_price"  jsonschema:"Minimum price,minimum=0"`
+    InStockOnly bool    `json:"in_stock"   jsonschema:"Only in-stock items"`
+    Page        int     `json:"page"       jsonschema:"Page number,minimum=1,default=1"`
+}
 ```
 
 ## Validation
@@ -176,9 +89,11 @@ active, err := args.RequireBool("active")
 Rivaas validates MCP configuration at init. These errors surface from `app.New()`:
 
 - **Nil handler**: `WithMCPTool` and `WithMCPResource` require a non-nil handler.
-- **Nil options**: Nil `MCPOption`, `MCPInputOption`, or `MCPParamOption` values produce an error (not silently skipped).
+- **Nil options**: Nil `MCPOption` values produce an error (not silently skipped).
 - **Duplicate tool names**: Each tool name must be unique.
 - **Empty names or descriptions**: Tool names and descriptions must be non-empty.
+
+Nil `MCPOption` and nil handlers always return config errors. Input-schema validation errors from invalid names, duplicate tools, or schema registration also surface at init.
 
 ## Security Considerations
 
@@ -207,6 +122,13 @@ import (
     "rivaas.dev/app"
 )
 
+type SearchInput struct {
+    Query       string  `json:"query" jsonschema:"Search query,minLength=1"`
+    MinPrice    float64 `json:"min_price" jsonschema:"Minimum price,minimum=0"`
+    InStockOnly bool    `json:"in_stock_only" jsonschema:"Only in-stock items"`
+    Page        int     `json:"page" jsonschema:"Page number,minimum=1,default=1"`
+}
+
 func main() {
     a, err := app.New(
         app.WithServiceName("orders-api"),
@@ -214,18 +136,15 @@ func main() {
 
         app.WithMCP(
             app.WithMCPTool("search_products", "Search the product catalog",
-                func(ctx context.Context, args app.MCPToolArgs) (any, error) {
-                    query, _ := args.RequireString("query")
-                    minPrice := args.Float("min_price")
-                    inStockOnly := args.Bool("in_stock_only")
-                    page := args.Int("page")
-                    return productService.Search(ctx, query, minPrice, inStockOnly, page)
+                func(ctx context.Context, input SearchInput) (any, error) {
+                    return productService.Search(
+                        ctx,
+                        input.Query,
+                        input.MinPrice,
+                        input.InStockOnly,
+                        input.Page,
+                    )
                 },
-                app.WithMCPStringInput("query", "Search query", app.MCPRequired(), app.MCPMinLength(1)),
-                app.WithMCPStringInput("category", "Category", app.MCPEnum("electronics", "clothing", "books")),
-                app.WithMCPNumberInput("min_price", "Minimum price", app.MCPMinimum(0), app.MCPDefault(0.0)),
-                app.WithMCPBooleanInput("in_stock_only", "Only in-stock", app.MCPDefault(false)),
-                app.WithMCPIntegerInput("page", "Page number", app.MCPMinimum(1), app.MCPDefault(1.0)),
             ),
 
             app.WithMCPResource("orders://recent", "Recent Orders",

@@ -293,7 +293,7 @@ a, err := app.New(
     
     // OpenAPI
     app.WithOpenAPI(
-        openapi.WithSwaggerUI(true, "/docs"),
+        openapi.WithSwaggerUI("/docs"),
     ),
 )
 ```
