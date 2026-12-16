@@ -1,5 +1,5 @@
 {
-  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
   "go_version": "1.26",
   "goarch": "amd64",
   "goos": "linux",
@@ -12,55 +12,55 @@
           "allocs_op": 0,
           "b_op": 0,
           "framework": "Rivaas",
-          "ns_op": 49.78
+          "ns_op": 35.38
         },
         {
           "allocs_op": 0,
           "b_op": 0,
           "framework": "StdMux",
-          "ns_op": 76.73
+          "ns_op": 58.99
         },
         {
           "allocs_op": 0,
           "b_op": 0,
           "framework": "Gin",
-          "ns_op": 60.87
+          "ns_op": 45.77
         },
         {
           "allocs_op": 1,
           "b_op": 8,
           "framework": "Echo",
-          "ns_op": 81.52
+          "ns_op": 54.79
         },
         {
           "allocs_op": 2,
           "b_op": 368,
           "framework": "Chi",
-          "ns_op": 314.8
+          "ns_op": 226.2
         },
         {
           "allocs_op": 20,
-          "b_op": 1973,
+          "b_op": 1984,
           "framework": "Fiber",
-          "ns_op": 2194
+          "ns_op": 1524
         },
         {
           "allocs_op": 15,
           "b_op": 33096,
           "framework": "FiberV3",
-          "ns_op": 7432
+          "ns_op": 5220
         },
         {
           "allocs_op": 24,
           "b_op": 3448,
           "framework": "Hertz",
-          "ns_op": 1829
+          "ns_op": 1417
         },
         {
           "allocs_op": 4,
           "b_op": 360,
           "framework": "Beego",
-          "ns_op": 672.2
+          "ns_op": 500.8
         }
       ]
     },
@@ -72,55 +72,55 @@
           "allocs_op": 0,
           "b_op": 0,
           "framework": "Rivaas",
-          "ns_op": 83.86
+          "ns_op": 57.81
         },
         {
           "allocs_op": 1,
           "b_op": 16,
           "framework": "StdMux",
-          "ns_op": 198.2
+          "ns_op": 123.7
         },
         {
           "allocs_op": 0,
           "b_op": 0,
           "framework": "Gin",
-          "ns_op": 128.5
+          "ns_op": 96.02
         },
         {
           "allocs_op": 2,
           "b_op": 16,
           "framework": "Echo",
-          "ns_op": 155.9
+          "ns_op": 94.11
         },
         {
           "allocs_op": 2,
           "b_op": 368,
           "framework": "Chi",
-          "ns_op": 461.4
+          "ns_op": 287.6
         },
         {
           "allocs_op": 20,
-          "b_op": 2137,
+          "b_op": 2059,
           "framework": "Fiber",
-          "ns_op": 2242
+          "ns_op": 1765
         },
         {
           "allocs_op": 16,
-          "b_op": 33546,
+          "b_op": 33112,
           "framework": "FiberV3",
-          "ns_op": 8902
+          "ns_op": 5284
         },
         {
           "allocs_op": 27,
           "b_op": 3544,
           "framework": "Hertz",
-          "ns_op": 2093
+          "ns_op": 1646
         },
         {
           "allocs_op": 6,
           "b_op": 400,
           "framework": "Beego",
-          "ns_op": 1010
+          "ns_op": 734.7
         }
       ]
     },
@@ -132,58 +132,58 @@
           "allocs_op": 0,
           "b_op": 0,
           "framework": "Rivaas",
-          "ns_op": 163
+          "ns_op": 113.6
         },
         {
           "allocs_op": 2,
           "b_op": 48,
           "framework": "StdMux",
-          "ns_op": 393.8
+          "ns_op": 241.1
         },
         {
           "allocs_op": 0,
           "b_op": 0,
           "framework": "Gin",
-          "ns_op": 202.1
+          "ns_op": 159.8
         },
         {
           "allocs_op": 4,
           "b_op": 32,
           "framework": "Echo",
-          "ns_op": 258.5
+          "ns_op": 158.7
         },
         {
           "allocs_op": 2,
           "b_op": 368,
           "framework": "Chi",
-          "ns_op": 580.5
+          "ns_op": 352.5
         },
         {
           "allocs_op": 20,
-          "b_op": 2080,
+          "b_op": 2087,
           "framework": "Fiber",
-          "ns_op": 2625
+          "ns_op": 1862
         },
         {
           "allocs_op": 18,
           "b_op": 33128,
           "framework": "FiberV3",
-          "ns_op": 8200
+          "ns_op": 5407
         },
         {
           "allocs_op": 29,
           "b_op": 3664,
           "framework": "Hertz",
-          "ns_op": 2352
+          "ns_op": 1755
         },
         {
           "allocs_op": 8,
           "b_op": 448,
           "framework": "Beego",
-          "ns_op": 1310
+          "ns_op": 1016
         }
       ]
     }
   ],
-  "updated": "2026-03-19"
+  "updated": "2026-12-16"
 }
